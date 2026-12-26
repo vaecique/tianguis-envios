@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tianguis Envíos — Repartidores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- PANTALLA LOGIN REPARTIDOR -->
+  <div id="vista-login" class="login-wrap">
+    <div class="login-caja">
+      <div class="logo-grande">Tianguis</div>
+      <div class="logo-sub">ENVÍOS · REPARTIDORES</div>
+      <p class="nota-chica" style="text-align:center; margin-bottom:18px;">
+        Inicia sesión con tu cuenta autorizada de repartidor.
+      </p>
+      <form id="form-login">
+        <input type="text" class="campo" id="login-usuario" placeholder="Nombre de usuario" autocomplete="username">
+        <input type="password" class="campo" id="login-password" placeholder="Contraseña" autocomplete="current-password">
+        <div id="login-error" class="error-box" style="display:none;"></div>
+        <button type="submit" class="btn-principal" style="margin-top:14px;">Entrar a repartir</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA PRINCIPAL (MAPA FULLSCREEN + PANELES FLOTANTES) -->
+  <div id="vista-app" style="display:none;">
+    <!-- Mapa a pantalla completa -->
+    <div id="mapa-reparto"></div>
+
+    <!-- Barra superior flotante -->
+    <header class="barra-top">
+      <div class="barra-izq">
+        <div class="logo-mini">Tianguis <span>Envíos</span></div>
+        <button type="button" id="btn-vehiculo" class="chip-vehiculo">🏍️ Moto</button>
+      </div>
+      <div class="barra-der">
+        <button type="button" id="btn-estado-online" class="btn-online offline">● Desconectado</button>
+        <button type="button" id="btn-salir" class="btn-icon" title="Cerrar sesión">⎋</button>
+      </div>
+    </header>
+
+    <!-- Banner de navegación paso a paso (solo visible con viaje activo) -->
+    <div id="banner-nav" class="banner-nav" style="display:none;">
+      <div class="nav-icono" id="nav-icono">⬆️</div>
+      <div class="nav-info">
+        <div class="nav-instruccion" id="nav-instruccion">Calculando ruta...</div>
+        <div class="nav-meta" id="nav-meta">-- min · -- km</div>
+      </div>
+      <button type="button" id="btn-centrar-gps" class="btn-centrar" title="Centrar en mi ubicación">🎯</button>
+    </div>
+
+    <!-- Tarjeta flotante de SIGUIENTE VIAJE (aparece a <= 5 min de terminar el actual) -->
+    <div id="oferta-encadenada" class="oferta-encadenada" style="display:none;">
+      <div class="oferta-tag">⚡ SIGUIENTE VIAJE CERCA (A ≤ 5 MIN DE TERMINAR)</div>
+      <div class="oferta-titulo" id="enc-titulo"></div>
+      <div class="oferta-sub" id="enc-sub"></div>
+      <div class="oferta-botones">
+        <button type="button" id="btn-enc-rechazar" class="btn-sec">Omitir</button>
+        <button type="button" id="btn-enc-aceptar" class="btn-verde">Aceptar siguiente</button>
+      </div>
+    </div>
+
+    <!-- Panel inferior deslizable: Viaje activo O Lista de disponibles -->
+    <section id="panel-inferior" class="panel-inferior">
+      <!-- Estado 1: Desconectado -->
+      <div id="estado-desconectado" class="panel-vacio">
+        <div style="font-size:28px;">🛵</div>
+        <div style="font-weight:700; margin-top:4px;">Estás desconectado</div>
+        <div class="nota-chica">Pulsa el botón de arriba para conectarte y recibir solicitudes de Tianguis y tiendas asociadas.</div>
+      </div>
+
+      <!-- Estado 2: Conectado buscando viajes -->
+      <div id="panel-disponibles" style="display:none;">
+        <div class="panel-header-fila">
+          <strong id="contador-disponibles">Solicitudes disponibles (0)</strong>
+          <span class="nota-chica" id="gps-status-txt">GPS activo</span>
+        </div>
+        <div id="lista-disponibles" class="lista-envios"></div>
+      </div>
+
+      <!-- Estado 3: Viaje en curso -->
+      <div id="panel-viaje-activo" style="display:none;">
+        <div class="viaje-header">
+          <div>
+            <span class="badge-origen" id="viaje-origen-badge">TIANGUIS</span>
+            <span class="badge-fase" id="viaje-fase-badge">Yendo a tienda</span>
+          </div>
+          <div class="viaje-ganancia" id="viaje-ganancia">$0</div>
+        </div>
+
+        <div class="viaje-cobro-box" id="viaje-cobro-box"></div>
+
+        <!-- Datos de recolección (Tienda) -->
+        <div class="punto-card" id="card-tienda">
+          <div class="punto-info">
+            <div class="punto-label">🏪 RECOLECTAR EN TIENDA</div>
+            <div class="punto-nombre" id="viaje-tienda-nombre"></div>
+            <div class="nota-chica" id="viaje-tienda-dir"></div>
+          </div>
+          <div class="contacto-btns">
+            <a id="btn-llamar-tienda" class="btn-contacto" href="#">📞</a>
+            <a id="btn-wa-tienda" class="btn-contacto wa" href="#" target="_blank">💬</a>
+          </div>
+        </div>
+
+        <!-- Datos de entrega (Cliente) -->
+        <div class="punto-card" id="card-cliente">
+          <div class="punto-info">
+            <div class="punto-label">📍 ENTREGAR A CLIENTE</div>
+            <div class="punto-nombre" id="viaje-cliente-nombre"></div>
+            <div class="nota-chica" id="viaje-cliente-dir"></div>
+          </div>
+          <div class="contacto-btns">
+            <a id="btn-llamar-cliente" class="btn-contacto" href="#">📞</a>
+            <a id="btn-wa-cliente" class="btn-contacto wa" href="#" target="_blank">💬</a>
+          </div>
+        </div>
+
+        <!-- Indicador si ya aceptó un viaje encadenado -->
+        <div id="aviso-siguiente-en-cola" class="aviso-cola" style="display:none;"></div>
+
+        <!-- Botón principal de acción (Recogido -> Entregado) -->
+        <button type="button" id="btn-accion-viaje" class="btn-principal" style="margin-top:12px;">
+          📦 Ya recogí el pedido
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="reparto.js"></script>
+</body>
+</html>
