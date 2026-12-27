@@ -438,6 +438,7 @@ function dibujarDisponibles() {
     `;
     card.querySelector("button").onclick = async () => {
       await updateDoc(doc(db, "envios", e.id), {
+        await sincronizarPedidoChat(envio.pedidoId, "asignado", "🛵 Repartidor asignado, va en camino a la tienda.");
         estado: "asignado",
         repartidorUid: usuarioActual.uid,
         enCola: false,
