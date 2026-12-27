@@ -490,6 +490,7 @@ function renderViajeActivo() {
   btnAccion.onclick = async () => {
     if (yendoATienda) {
       await updateDoc(doc(db, "envios", v.id), { estado: "en_camino", recogidoEn: serverTimestamp() });
+      await sincronizarPedidoChat(v.pedidoId, "en_camino", "📦 El repartidor ya recogió tu pedido y va hacia ti.");
    } else {
       if (v.pinEntrega) {
         const ingresado = prompt("Pide al cliente el PIN de 4 dígitos para confirmar la entrega:");
