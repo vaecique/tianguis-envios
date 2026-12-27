@@ -502,10 +502,11 @@ function renderViajeActivo() {
         }
       }
       await updateDoc(doc(db, "envios", v.id), { estado: "completado", completadoEn: serverTimestamp() });
-     await sincronizarPedidoChat(v.pedidoId, "completado", "✅ Pedido entregado con éxito.");
-        await updateDoc(doc(db, "envios", viajeEnCola.id), { enCola: false });
-      }
-    }
+       await sincronizarPedidoChat(v.pedidoId, "completado", "✅ Pedido entregado con éxito.");
+       if (viajeEnCola) {
+       await updateDoc(doc(db, "envios", viajeEnCola.id), { enCola: false });
+   }  
+ }
   };
 }
 
