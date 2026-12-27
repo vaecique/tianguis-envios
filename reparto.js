@@ -501,6 +501,7 @@ function renderViajeActivo() {
         }
       }
       await updateDoc(doc(db, "envios", v.id), { estado: "completado", completadoEn: serverTimestamp() });
+      await sincronizarPedidoChat(v.pedidoId, "en_camino", "📦 El repartidor ya recogió tu pedido y va hacia ti.");
       if (viajeEnCola) {
         await updateDoc(doc(db, "envios", viajeEnCola.id), { enCola: false });
       }
