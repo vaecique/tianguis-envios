@@ -139,6 +139,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   usuarioActual = user;
+  perfilActual = perfil;
   vehiculo = perfil.vehiculo || "moto";
   document.getElementById("btn-vehiculo").textContent = vehiculo === "moto" ? "🏍️ Moto" : "🚲 Bici";
 
@@ -149,7 +150,20 @@ onAuthStateChanged(auth, async (user) => {
   escucharMisViajes();
 });
 
-document.getElementById("btn-salir").onclick = () => signOut(auth);
+document.getElementById("btn-perfil").onclick = () => {
+  document.getElementById("perfil-rep-usuario").textContent = `@${perfilActual?.nombreUsuario || "Repartidor"}`;
+  document.getElementById("perfil-rep-datos").innerHTML =
+    `📞 ${perfilActual?.celular || "Sin teléfono"}<br>Vehículo actual: ${vehiculo === "moto" ? "🏍️ Moto" : "🚲 Bici"}`;
+  document.getElementById("modal-perfil-rep").style.display = "flex";
+};
+document.getElementById("btn-cerrar-perfil-rep").onclick = () => {
+  document.getElementById("modal-perfil-rep").style.display = "none";
+};
+document.getElementById("btn-salir").onclick = () => {
+  if (!confirm("¿Seguro que quieres cerrar sesión?")) return;
+  document.getElementById("modal-perfil-rep").style.display = "none";
+  signOut(auth);
+};
 
 // ============================================
 // MAPA Y GPS EN TIEMPO REAL
