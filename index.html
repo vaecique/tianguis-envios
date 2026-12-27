@@ -63,7 +63,7 @@
       </div>
       <div class="barra-der">
         <button type="button" id="btn-estado-online" class="btn-online offline">● Desconectado</button>
-        <button type="button" id="btn-salir" class="btn-icon" title="Cerrar sesión">⎋</button>
+       <button type="button" id="btn-perfil" class="btn-icon" title="Mi perfil">👤</button>
       </div>
     </header>
 
@@ -155,6 +155,17 @@
     </section>
   </div>
 
+  <!-- MODAL PERFIL REPARTIDOR -->
+  <div id="modal-perfil-rep" class="modal-rep-bg" style="display:none;">
+    <div class="modal-rep-caja">
+      <h3 style="margin-bottom:4px; font-size:18px;">Mi perfil</h3>
+      <div id="perfil-rep-usuario" style="font-weight:700; color:var(--principal); font-size:16px;"></div>
+      <div id="perfil-rep-datos" class="nota-chica" style="margin-top:6px; line-height:1.5;"></div>
+      <button type="button" id="btn-salir" class="btn-rojo-rep" style="margin-top:16px;">Cerrar sesión</button>
+      <button type="button" id="btn-cerrar-perfil-rep" class="btn-sec" style="width:100%; margin-top:8px;">Volver al mapa</button>
+    </div>
+  </div>
+  
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script type="module" src="reparto.js"></script>
 </body>
