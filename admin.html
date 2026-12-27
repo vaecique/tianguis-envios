@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin — Tianguis Envíos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fondo: #FDF6EC;
+      --fondo-card: #FFFFFF;
+      --borde: #E8D9BE;
+      --principal: #C1440E;
+      --acento: #E8A317;
+      --cta: #3D5A34;
+      --texto: #2B1D14;
+      --texto-tenue: #8A7560;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: 'Work Sans', sans-serif;
+      padding-bottom: 40px;
+    }
+    input { font-size: 16px !important; }
+
+    /* LOGIN */
+    .login-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-caja {
+      width: 100%; max-width: 380px; background: var(--fondo-card);
+      border: 1px solid var(--borde); border-radius: 20px; padding: 26px 22px;
+      box-shadow: 0 8px 24px rgba(43,29,20,0.08);
+    }
+    .logo-grande { font-family: 'Alfa Slab One', serif; font-size: 28px; color: var(--principal); text-align: center; }
+    .logo-sub { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--cta); margin-bottom: 16px; }
+
+    .campo {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--borde); background: var(--fondo);
+      color: var(--texto); font-family: inherit; margin-top: 8px;
+    }
+    .campo:focus { outline: none; border-color: var(--principal); }
+    .error-box {
+      background: #FBEAE5; border: 1px solid var(--principal); color: var(--principal);
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px;
+    }
+
+    /* PANEL ADMIN */
+    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--fondo-card); border: 1px solid var(--borde);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .logo-mini { font-family: 'Alfa Slab One', serif; font-size: 20px; color: var(--principal); }
+    .logo-mini span { font-family: 'Work Sans', sans-serif; font-size: 11px; font-weight: 700; color: var(--cta); text-transform: uppercase; }
+    .btn-salir {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borde);
+      background: var(--fondo); color: var(--texto); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 11px 8px; border-radius: 12px; border: 1px solid var(--borde);
+      background: var(--fondo-card); color: var(--texto-tenue); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .tab.activa { background: var(--principal); border-color: var(--principal); color: #FFF; }
+    .badge-num {
+      display: inline-block; background: rgba(0,0,0,0.12); padding: 1px 6px;
+      border-radius: 999px; font-size: 11px; margin-left: 4px;
+    }
+
+    .lista { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--fondo-card); border: 1px solid var(--borde);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-titulo { font-size: 16px; font-weight: 700; }
+    .nota { font-size: 12.5px; color: var(--texto-tenue); margin-top: 3px; line-height: 1.4; }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; background: #FBF1DC; color: var(--principal);
+    }
+    .pill.verde { background: #E6F4EA; color: #1E7E34; }
+    .pill.gris { background: #EFECE6; color: var(--texto-tenue); }
+
+    .acciones { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 100px; padding: 10px 12px; border-radius: 10px;
+      border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+      font-family: inherit; text-align: center; text-decoration: none;
+    }
+    .btn-principal { width: 100%; background: var(--principal); color: #FFF; padding: 13px; font-size: 15px; }
+    .btn-verde { background: var(--cta); color: #FFF; }
+    .btn-rojo { background: #FDE8E8; color: #B91C1C; border: 1px solid #F8B4B4; }
+    .btn-wa { background: #E6F4EA; color: #1E7E34; border: 1px solid #B7DFC2; }
+
+    .vacio { text-align: center; padding: 32px 16px; color: var(--texto-tenue); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN ADMIN -->
+  <div id="vista-login" class="login-wrap">
+    <div class="login-caja">
+      <div class="logo-grande">Tianguis</div>
+      <div class="logo-sub">PANEL DE ADMINISTRACIÓN</div>
+      <form id="form-login">
+        <input type="text" class="campo" id="login-usuario" placeholder="Usuario administrador" autocomplete="username">
+        <input type="password" class="campo" id="login-password" placeholder="Contraseña" autocomplete="current-password">
+        <div id="login-error" class="error-box" style="display:none;"></div>
+        <button type="submit" class="btn btn-principal" style="margin-top:14px;">Entrar al panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="vista-admin" class="wrap" style="display:none;">
+    <header>
+      <div class="logo-mini">Tianguis <span>Admin</span></div>
+      <button type="button" id="btn-salir" class="btn-salir">Salir</button>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab activa" data-tab="pendientes">
+        ⏳ Pendientes <span id="cnt-pendientes" class="badge-num">0</span>
+      </button>
+      <button type="button" class="tab" data-tab="activos">
+        🛵 Activos <span id="cnt-activos" class="badge-num">0</span>
+      </button>
+      <button type="button" class="tab" data-tab="envios">
+        📦 Envíos <span id="cnt-envios" class="badge-num">0</span>
+      </button>
+    </div>
+
+    <div id="lista-pendientes" class="lista"></div>
+    <div id="lista-activos" class="lista" style="display:none;"></div>
+    <div id="lista-envios" class="lista" style="display:none;"></div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { collection, doc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    let unsubUsuarios = null;
+    let unsubEnvios = null;
+    let tabActual = "pendientes";
+
+    function usuarioAEmail(u) {
+      return `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@tianguis.app`;
+    }
+
+    // Login
+    document.getElementById("form-login").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.style.display = "none";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          usuarioAEmail(document.getElementById("login-usuario").value),
+          document.getElementById("login-password").value
+        );
+      } catch {
+        errEl.textContent = "Usuario o contraseña incorrectos.";
+        errEl.style.display = "block";
+      }
+    };
+
+    document.getElementById("btn-salir").onclick = () => signOut(auth);
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        tabActual = btn.dataset.tab;
+        document.querySelectorAll(".tab").forEach(b => b.classList.toggle("activa", b === btn));
+        ["pendientes", "activos", "envios"].forEach(k => {
+          document.getElementById(`lista-${k}`).style.display = k === tabActual ? "flex" : "none";
+        });
+      };
+    });
+
+    // Verificar rol de admin
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        detenerEscuchas();
+        document.getElementById("vista-login").style.display = "flex";
+        document.getElementById("vista-admin").style.display = "none";
+        return;
+      }
+
+      const snap = await getDoc(doc(db, "usuarios", user.uid));
+      const perfil = snap.exists() ? snap.data() : null;
+
+      if (!perfil?.roles?.admin) {
+        await signOut(auth);
+        const errEl = document.getElementById("login-error");
+        errEl.textContent = "Esta cuenta no tiene permisos de administrador.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      document.getElementById("vista-login").style.display = "none";
+      document.getElementById("vista-admin").style.display = "block";
+      iniciarEscuchas();
+    });
+
+    function detenerEscuchas() {
+      if (unsubUsuarios) { unsubUsuarios(); unsubUsuarios = null; }
+      if (unsubEnvios) { unsubEnvios(); unsubEnvios = null; }
+    }
+
+    function iniciarEscuchas() {
+      detenerEscuchas();
+
+      // 1. Escuchar repartidores (pendientes y activos)
+      unsubUsuarios = onSnapshot(collection(db, "usuarios"), (snap) => {
+        const todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const pendientes = todos.filter(u => u.roles?.repartidor === "pendiente");
+        const activos = todos.filter(u => u.roles?.repartidor === true);
+
+        document.getElementById("cnt-pendientes").textContent = pendientes.length;
+        document.getElementById("cnt-activos").textContent = activos.length;
+
+        renderPendientes(pendientes);
+        renderActivos(activos);
+      });
+
+      // 2. Escuchar envíos activos
+      unsubEnvios = onSnapshot(collection(db, "envios"), (snap) => {
+        const activos = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(e => ["preparando", "listo_recoger", "asignado", "en_camino"].includes(e.estado));
+
+        document.getElementById("cnt-envios").textContent = activos.length;
+        renderEnvios(activos);
+      });
+    }
+
+    function renderPendientes(lista) {
+      const cont = document.getElementById("lista-pendientes");
+      cont.innerHTML = "";
+      if (!lista.length) {
+        cont.innerHTML = `<div class="vacio">No hay solicitudes pendientes por revisar.</div>`;
+        return;
+      }
+
+      lista.forEach(u => {
+        const veh = u.vehiculo === "bici" ? "🚲 Bici" : "🏍️ Moto";
+        const tel = (u.celular || "").replace(/\D/g, "");
+        const msgAprobado = encodeURIComponent(`Hola ${u.nombreUsuario}, tu cuenta de repartidor en Tianguis Envíos ya fue aprobada. ¡Ya puedes entrar y conectarte!`);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-titulo">@${u.nombreUsuario || "Sin usuario"}</div>
+              <div class="nota">📞 ${tel || "Sin teléfono"}</div>
+            </div>
+            <span class="pill">${veh}</span>
+          </div>
+          <div class="acciones">
+            <button type="button" class="btn btn-verde btn-aprobar">✓ Aprobar</button>
+            <button type="button" class="btn btn-rojo btn-rechazar">✕ Rechazar</button>
+            ${tel ? `<a class="btn btn-wa" href="https://wa.me/52${tel}?text=${msgAprobado}" target="_blank">💬 WhatsApp</a>` : ""}
+          </div>
+        `;
+
+        card.querySelector(".btn-aprobar").onclick = async () => {
+          if (!confirm(`¿Aprobar a @${u.nombreUsuario} como repartidor?`)) return;
+          await updateDoc(doc(db, "usuarios", u.id), { "roles.repartidor": true });
+        };
+
+        card.querySelector(".btn-rechazar").onclick = async () => {
+          if (!confirm(`¿Rechazar la solicitud de @${u.nombreUsuario}?`)) return;
+          await updateDoc(doc(db, "usuarios", u.id), { "roles.repartidor": false });
+        };
+
+        cont.appendChild(card);
+      });
+    }
+
+    function renderActivos(lista) {
+      const cont = document.getElementById("lista-activos");
+      cont.innerHTML = "";
+      if (!lista.length) {
+        cont.innerHTML = `<div class="vacio">Aún no hay repartidores activos.</div>`;
+        return;
+      }
+
+      lista.forEach(u => {
+        const veh = u.vehiculo === "bici" ? "🚲 Bici" : "🏍️ Moto";
+        const tel = (u.celular || "").replace(/\D/g, "");
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-titulo">@${u.nombreUsuario || "Sin usuario"}</div>
+              <div class="nota">📞 ${tel || "Sin teléfono"}</div>
+            </div>
+            <span class="pill verde">${veh} · Activo</span>
+          </div>
+          <div class="acciones">
+            ${tel ? `<a class="btn btn-wa" href="https://wa.me/52${tel}" target="_blank">💬 WhatsApp</a>` : ""}
+            <button type="button" class="btn btn-rojo btn-suspender">Pausar / Suspender</button>
+          </div>
+        `;
+
+        card.querySelector(".btn-suspender").onclick = async () => {
+          if (!confirm(`¿Suspender a @${u.nombreUsuario}? Ya no podrá iniciar sesión en Tianguis Envíos.`)) return;
+          await updateDoc(doc(db, "usuarios", u.id), { "roles.repartidor": false });
+        };
+
+        cont.appendChild(card);
+      });
+    }
+
+    function renderEnvios(lista) {
+      const cont = document.getElementById("lista-envios");
+      cont.innerHTML = "";
+      if (!lista.length) {
+        cont.innerHTML = `<div class="vacio">No hay envíos en curso en este momento.</div>`;
+        return;
+      }
+
+      lista.forEach(e => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-titulo">🏪 ${e.tiendaNombre || "Tienda"} → ${e.destino?.nombre || "Cliente"}</div>
+              <div class="nota">${(e.origenApp || "tianguis").toUpperCase()} · $${e.costoEnvio || 0} MXN · ${e.distanciaKm ? e.distanciaKm.toFixed(1) + " km" : ""}</div>
+            </div>
+            <span class="pill">${e.estado}</span>
+          </div>
+          <div class="acciones">
+            <button type="button" class="btn btn-rojo btn-cancelar">Cancelar envío</button>
+          </div>
+        `;
+
+        card.querySelector(".btn-cancelar").onclick = async () => {
+          if (!confirm("¿Marcar este envío como cancelado?")) return;
+          await updateDoc(doc(db, "envios", e.id), { estado: "cancelado" });
+        };
+
+        cont.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
