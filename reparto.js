@@ -13,6 +13,7 @@ import {
 // ESTADO GLOBAL
 // ============================================
 let usuarioActual = null;
+let perfilActual = null;
 let estaConectado = false;
 let vehiculo = "moto"; // moto | bici
 let vehiculoRegistro = "moto";
@@ -437,14 +438,14 @@ function dibujarDisponibles() {
       <button type="button" class="btn-verde" style="margin-top:10px;">Aceptar viaje</button>
     `;
     card.querySelector("button").onclick = async () => {
-      await updateDoc(doc(db, "envios", e.id), {
-        await sincronizarPedidoChat(envio.pedidoId, "asignado", "🛵 Repartidor asignado, va en camino a la tienda.");
-        estado: "asignado",
-        repartidorUid: usuarioActual.uid,
-        enCola: false,
-        asignadoEn: serverTimestamp()
-      });
-    };
+   await updateDoc(doc(db, "envios", e.id), {
+     estado: "asignado",
+     repartidorUid: usuarioActual.uid,
+     enCola: false,
+     asignadoEn: serverTimestamp()
+   });
+   await sincronizarPedidoChat(e.pedidoId, "asignado", "🛵 Repartidor asignado, va en camino a la tienda.");
+ };
     cont.appendChild(card);
   });
 }
