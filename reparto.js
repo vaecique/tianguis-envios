@@ -462,7 +462,15 @@ function renderViajeActivo() {
   btnAccion.onclick = async () => {
     if (yendoATienda) {
       await updateDoc(doc(db, "envios", v.id), { estado: "en_camino", recogidoEn: serverTimestamp() });
-    } else {
+   } else {
+      if (v.pinEntrega) {
+        const ingresado = prompt("Pide al cliente el PIN de 4 dígitos para confirmar la entrega:");
+        if (ingresado === null) return;
+        if (ingresado.trim() !== String(v.pinEntrega)) {
+          alert("❌ PIN incorrecto. Verifica el código con el cliente para completar la entrega.");
+          return;
+        }
+      }
       await updateDoc(doc(db, "envios", v.id), { estado: "completado", completadoEn: serverTimestamp() });
       if (viajeEnCola) {
         await updateDoc(doc(db, "envios", viajeEnCola.id), { enCola: false });
