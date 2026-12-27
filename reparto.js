@@ -165,6 +165,19 @@ document.getElementById("btn-salir").onclick = () => {
   signOut(auth);
 };
 
+async function sincronizarPedidoChat(pedidoId, envioEstado, ultimoMensaje) {
+  if (!pedidoId) return;
+  try {
+    await updateDoc(doc(db, "pedidos", pedidoId), {
+      envioEstado,
+      ultimoMensaje,
+      actualizadoEn: serverTimestamp()
+    });
+  } catch (e) {
+    console.warn("No se pudo sincronizar con pedido:", e);
+  }
+}
+
 // ============================================
 // MAPA Y GPS EN TIEMPO REAL
 // ============================================
