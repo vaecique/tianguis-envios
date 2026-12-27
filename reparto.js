@@ -1,7 +1,12 @@
 import { auth, db } from "./firebase-config.js";
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, updateDoc, query, where, onSnapshot, serverTimestamp
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  collection, doc, getDoc, setDoc, updateDoc, query, where, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // ============================================
@@ -10,6 +15,7 @@ import {
 let usuarioActual = null;
 let estaConectado = false;
 let vehiculo = "moto"; // moto | bici
+let vehiculoRegistro = "moto";
 let miPos = { lat: 21.00728, lng: -89.70592 }; // Caucel por defecto
 
 let mapa = null;
@@ -29,11 +35,34 @@ let unsubMisViajes = null;
 let ultimoCalculoRuta = 0;
 
 // ============================================
-// LOGIN (SOLO CUENTAS CON roles.repartidor = true)
+// LOGIN Y REGISTRO DE REPARTIDORES
 // ============================================
 function usuarioAEmail(u) {
   return `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@tianguis.app`;
 }
+
+// Toggle entre Iniciar sesión y Registrarme
+document.getElementById("btn-tab-login").onclick = () => {
+  document.getElementById("btn-tab-login").classList.add("activo");
+  document.getElementById("btn-tab-registro").classList.remove("activo");
+  document.getElementById("form-login").style.display = "block";
+  document.getElementById("form-registro").style.display = "none";
+};
+
+document.getElementById("btn-tab-registro").onclick = () => {
+  document.getElementById("btn-tab-registro").classList.add("activo");
+  document.getElementById("btn-tab-login").classList.remove("activo");
+  document.getElementById("form-registro").style.display = "block";
+  document.getElementById("form-login").style.display = "none";
+};
+
+// Selector de vehículo en registro
+document.querySelectorAll(".vehiculo-opt").forEach(btn => {
+  btn.onclick = () => {
+    vehiculoRegistro = btn.dataset.vehiculo;
+    document.querySelectorAll(".vehiculo-opt").forEach(b => b.classList.toggle("activa", b === btn));
+  };
+});
 
 document.getElementById("form-login").onsubmit = async (e) => {
   e.preventDefault();
@@ -49,6 +78,43 @@ document.getElementById("form-login").onsubmit = async (e) => {
   }
 };
 
+document.getElementById("form-registro").onsubmit = async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("reg-error");
+  const okEl = document.getElementById("reg-ok");
+  errEl.style.display = "none";
+  okEl.style.display = "none";
+
+  const u = document.getElementById("reg-usuario").value.trim();
+  const tel = document.getElementById("reg-telefono").value.replace(/\D/g, "");
+  const p = document.getElementById("reg-password").value;
+
+  if (u.length < 3) { errEl.textContent = "El usuario debe tener mínimo 3 caracteres."; errEl.style.display = "block"; return; }
+  if (tel.length < 10) { errEl.textContent = "Escribe un número de WhatsApp válido (10 dígitos)."; errEl.style.display = "block"; return; }
+  if (p.length < 6) { errEl.textContent = "La contraseña debe tener al menos 6 caracteres."; errEl.style.display = "block"; return; }
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, usuarioAEmail(u), p);
+    await setDoc(doc(db, "usuarios", cred.user.uid), {
+      nombreUsuario: u,
+      celular: tel,
+      vehiculo: vehiculoRegistro,
+      favoritos: [],
+      roles: { comprador: true, vendedor: false, repartidor: "pendiente" },
+      creadoEn: serverTimestamp()
+    });
+    await signOut(auth);
+    document.getElementById("form-registro").reset();
+    okEl.textContent = "✓ Solicitud enviada. Te avisaremos por WhatsApp en cuanto quede aprobada tu cuenta de repartidor.";
+    okEl.style.display = "block";
+  } catch (err) {
+    errEl.textContent = err.code === "auth/email-already-in-use"
+      ? "Ese usuario ya existe. Si ya tienes cuenta en Tianguis, pide que te activen como repartidor."
+      : "Error al crear cuenta.";
+    errEl.style.display = "block";
+  }
+};
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     usuarioActual = null;
@@ -60,15 +126,22 @@ onAuthStateChanged(auth, async (user) => {
 
   const snap = await getDoc(doc(db, "usuarios", user.uid));
   const perfil = snap.exists() ? snap.data() : null;
-  if (!perfil?.roles?.repartidor) {
+  const estadoRep = perfil?.roles?.repartidor;
+
+  if (estadoRep !== true) {
     await signOut(auth);
     const errEl = document.getElementById("login-error");
-    errEl.textContent = "Esta cuenta no está autorizada como repartidor.";
+    errEl.textContent = estadoRep === "pendiente"
+      ? "Tu solicitud de repartidor sigue en revisión. Te avisaremos por WhatsApp al aprobarla."
+      : "Esta cuenta no está autorizada como repartidor.";
     errEl.style.display = "block";
     return;
   }
 
   usuarioActual = user;
+  vehiculo = perfil.vehiculo || "moto";
+  document.getElementById("btn-vehiculo").textContent = vehiculo === "moto" ? "🏍️ Moto" : "🚲 Bici";
+
   document.getElementById("vista-login").style.display = "none";
   document.getElementById("vista-app").style.display = "block";
   inicializarMapa();
