@@ -191,3 +191,25 @@ input, select, textarea { font-size: 16px !important; }
   padding: 10px; border-radius: 10px; border: 1px solid var(--borde);
   background: var(--fondo-card); color: var(--texto); font-family: inherit;
 }
+
+/* TOGGLE LOGIN / REGISTRO Y SELECTOR VEHÍCULO */
+.login-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+.login-toggle button {
+  flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--borde);
+  background: var(--fondo); color: var(--texto-tenue); font-size: 13.5px;
+  font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.login-toggle button.activo { background: var(--principal); border-color: var(--principal); color: #FFF; }
+
+.vehiculo-selector { display: flex; gap: 8px; margin-top: 6px; }
+.vehiculo-opt {
+  flex: 1; padding: 11px; border-radius: 12px; border: 1.5px solid var(--borde);
+  background: var(--fondo); color: var(--texto); font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.vehiculo-opt.activa { border-color: var(--cta); background: #E6F4EA; color: var(--cta); }
+
+.ok-box {
+  background: #E6F4EA; border: 1px solid var(--cta); color: var(--cta);
+  padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px; line-height: 1.4;
+}
