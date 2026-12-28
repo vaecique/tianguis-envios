@@ -6,7 +6,7 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
-  collection, doc, getDoc, setDoc, updateDoc, query, where, onSnapshot, serverTimestamp
+  collection, doc, getDoc, getDocs, setDoc, updateDoc, query, where, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // ============================================
