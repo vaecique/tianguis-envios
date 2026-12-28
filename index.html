@@ -32,9 +32,12 @@
       </form>
 
       <!-- Formulario Registro Repartidor -->
+     <!-- Formulario Registro Repartidor Blindado -->
       <form id="form-registro" style="display:none;">
-        <input type="text" class="campo" id="reg-usuario" placeholder="Elige un usuario (sin espacios)">
-        <input type="tel" class="campo" id="reg-telefono" placeholder="Teléfono / WhatsApp (10 dígitos)">
+        <input type="text" class="campo" id="reg-usuario" placeholder="Usuario para entrar (solo letras, sin espacios)">
+        <input type="text" class="campo" id="reg-nombre-legal" placeholder="Nombre completo (como aparece en tu INE)">
+        <input type="text" class="campo" id="reg-curp" placeholder="CURP (18 caracteres)" maxlength="18" style="text-transform:uppercase;">
+        <input type="tel" class="campo" id="reg-telefono" placeholder="Teléfono / WhatsApp (10 dígitos)" maxlength="10">
         <input type="password" class="campo" id="reg-password" placeholder="Contraseña (mínimo 6 caracteres)">
 
         <div class="nota-chica" style="margin-top:10px; font-weight:600; color:var(--texto);">¿En qué repartes?</div>
@@ -43,9 +46,25 @@
           <button type="button" class="vehiculo-opt" data-vehiculo="bici">🚲 Bici</button>
         </div>
 
+        <div class="nota-chica" style="margin-top:12px; font-weight:600; color:var(--texto);">Documentos de seguridad (obligatorios)</div>
+        <label class="nota-chica" style="display:block; margin-top:6px;">INE — Frente:</label>
+        <input type="file" class="campo" id="reg-ine-frente" accept="image/*">
+
+        <label class="nota-chica" style="display:block; margin-top:6px;">INE — Reverso:</label>
+        <input type="file" class="campo" id="reg-ine-reverso" accept="image/*">
+
+        <label class="nota-chica" style="display:block; margin-top:6px;">Selfie sosteniendo tu INE:</label>
+        <input type="file" class="campo" id="reg-selfie-ine" accept="image/*">
+
+        <div id="bloque-moto-docs">
+          <input type="text" class="campo" id="reg-placas" placeholder="Placas de la moto" style="text-transform:uppercase;">
+          <label class="nota-chica" style="display:block; margin-top:6px;">Licencia de conducir vigente:</label>
+          <input type="file" class="campo" id="reg-licencia" accept="image/*">
+        </div>
+
         <div id="reg-error" class="error-box" style="display:none;"></div>
         <div id="reg-ok" class="ok-box" style="display:none;"></div>
-        <button type="submit" class="btn-principal" style="margin-top:14px;">Enviar solicitud</button>
+        <button type="submit" id="btn-enviar-reg" class="btn-principal" style="margin-top:14px;">Enviar solicitud</button>
       </form>
     </div>
   </div>
