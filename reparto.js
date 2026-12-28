@@ -239,6 +239,7 @@ document.getElementById("btn-vehiculo").onclick = () => {
   document.getElementById("btn-vehiculo").textContent = vehiculo === "moto" ? "🏍️ Moto" : "🚲 Bici";
   if (marcadorMoto) marcadorMoto.getElement().textContent = vehiculo === "moto" ? "🏍️" : "🚲";
   if (viajeActivo) actualizarRutaEnMapa(true);
+  else if (estaConectado) dibujarDisponibles();
 };
 
 document.getElementById("btn-estado-online").onclick = () => {
