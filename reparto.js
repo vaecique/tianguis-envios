@@ -493,11 +493,6 @@ function obtenerDisponiblesPorVehiculo() {
   return enviosDisponibles.filter(e => (e.distanciaKm || 0) <= maxKm);
 }
 
-unction obtenerDisponiblesPorVehiculo() {
-  const maxKm = vehiculo === "bici" ? 4 : 40;
-  return enviosDisponibles.filter(e => (e.distanciaKm || 0) <= maxKm);
-}
-
 function dibujarDisponibles() {
   const filtrados = obtenerDisponiblesPorVehiculo();
   document.getElementById("contador-disponibles").textContent = `Solicitudes disponibles (${filtrados.length})`;
