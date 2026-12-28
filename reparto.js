@@ -105,36 +105,87 @@ document.getElementById("form-registro").onsubmit = async (e) => {
   e.preventDefault();
   const errEl = document.getElementById("reg-error");
   const okEl = document.getElementById("reg-ok");
+  const btn = document.getElementById("btn-enviar-reg");
   errEl.style.display = "none";
   okEl.style.display = "none";
 
   const u = document.getElementById("reg-usuario").value.trim();
+  const nombreLegal = document.getElementById("reg-nombre-legal").value.trim();
+  const curp = document.getElementById("reg-curp").value.trim().toUpperCase();
   const tel = document.getElementById("reg-telefono").value.replace(/\D/g, "");
   const p = document.getElementById("reg-password").value;
+  const placas = document.getElementById("reg-placas").value.trim().toUpperCase();
 
-  if (u.length < 3) { errEl.textContent = "El usuario debe tener mínimo 3 caracteres."; errEl.style.display = "block"; return; }
-  if (tel.length < 10) { errEl.textContent = "Escribe un número de WhatsApp válido (10 dígitos)."; errEl.style.display = "block"; return; }
+  const fIneF = document.getElementById("reg-ine-frente").files[0];
+  const fIneR = document.getElementById("reg-ine-reverso").files[0];
+  const fSelfie = document.getElementById("reg-selfie-ine").files[0];
+  const fLic = document.getElementById("reg-licencia").files[0];
+
+  const regexCurp = /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/;
+  if (u.length < 3) { errEl.textContent = "El usuario debe tener mínimo 3 letras."; errEl.style.display = "block"; return; }
+  if (nombreLegal.length < 6) { errEl.textContent = "Escribe tu nombre completo tal como aparece en tu INE."; errEl.style.display = "block"; return; }
+  if (!regexCurp.test(curp)) { errEl.textContent = "La CURP no tiene un formato válido (18 caracteres)."; errEl.style.display = "block"; return; }
+  if (tel.length !== 10) { errEl.textContent = "Escribe un número de WhatsApp válido (10 dígitos)."; errEl.style.display = "block"; return; }
   if (p.length < 6) { errEl.textContent = "La contraseña debe tener al menos 6 caracteres."; errEl.style.display = "block"; return; }
+  if (!fIneF || !fIneR || !fSelfie) { errEl.textContent = "Sube las fotos de tu INE (frente y reverso) y tu selfie sosteniéndola."; errEl.style.display = "block"; return; }
+  if (vehiculoRegistro === "moto" && (!placas || !fLic)) {
+    errEl.textContent = "Para repartir en moto es obligatorio ingresar placas y foto de tu licencia vigente.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Subiendo documentos...";
 
   try {
     const cred = await createUserWithEmailAndPassword(auth, usuarioAEmail(u), p);
+
+    // Verificar que la CURP no esté ya registrada en otra cuenta
+    const dupSnap = await getDocs(query(collection(db, "usuarios"), where("curp", "==", curp)));
+    if (!dupSnap.empty) {
+      await cred.user.delete();
+      errEl.textContent = "Esta CURP ya está registrada en otra cuenta. No se permiten cuentas duplicadas.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    const [ineFrente, ineReverso, selfieIne] = await Promise.all([
+      comprimirFotoDoc(fIneF),
+      comprimirFotoDoc(fIneR),
+      comprimirFotoDoc(fSelfie)
+    ]);
+    const licencia = vehiculoRegistro === "moto" && fLic ? await comprimirFotoDoc(fLic) : null;
+
     await setDoc(doc(db, "usuarios", cred.user.uid), {
       nombreUsuario: u,
+      nombreLegal,
+      curp,
       celular: tel,
       vehiculo: vehiculoRegistro,
+      expediente: {
+        placas: vehiculoRegistro === "moto" ? placas : "",
+        ineFrente,
+        ineReverso,
+        selfieIne,
+        licencia
+      },
       favoritos: [],
       roles: { comprador: true, vendedor: false, repartidor: "pendiente" },
       creadoEn: serverTimestamp()
     });
+
     await signOut(auth);
     document.getElementById("form-registro").reset();
-    okEl.textContent = "✓ Solicitud enviada. Te avisaremos por WhatsApp en cuanto quede aprobada tu cuenta de repartidor.";
+    okEl.textContent = "✓ Solicitud y documentos enviados. Te avisaremos por WhatsApp en cuanto quede aprobada tu cuenta.";
     okEl.style.display = "block";
   } catch (err) {
     errEl.textContent = err.code === "auth/email-already-in-use"
       ? "Ese usuario ya existe. Si ya tienes cuenta en Tianguis, pide que te activen como repartidor."
-      : "Error al crear cuenta.";
+      : "Error al enviar solicitud. Intenta de nuevo.";
     errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Enviar solicitud";
   }
 };
 
