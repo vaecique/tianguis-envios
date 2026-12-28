@@ -308,11 +308,9 @@ document.getElementById("btn-centrar-gps").onclick = () => {
 // CONTROLES: CONECTADO / VEHÍCULO
 // ============================================
 document.getElementById("btn-vehiculo").onclick = () => {
-  vehiculo = vehiculo === "moto" ? "bici" : "moto";
-  document.getElementById("btn-vehiculo").textContent = vehiculo === "moto" ? "🏍️ Moto" : "🚲 Bici";
-  if (marcadorMoto) marcadorMoto.getElement().textContent = vehiculo === "moto" ? "🏍️" : "🚲";
-  if (viajeActivo) actualizarRutaEnMapa(true);
-  else if (estaConectado) dibujarDisponibles();
+  alert(
+    `Tu cuenta está registrada y aprobada únicamente para repartir en ${vehiculo === "moto" ? "Moto" : "Bici"}.\n\nSi necesitas cambiar de vehículo, solicítalo a soporte enviando tus documentos actualizados.`
+  );
 };
 
 document.getElementById("btn-estado-online").onclick = () => {
