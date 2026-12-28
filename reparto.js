@@ -367,7 +367,7 @@ function limpiarRutaMapa() {
 // ============================================
 function revisarOfertaEncadenada(permitido = false) {
   if (!permitido || !viajeActivo || viajeActivo.estado !== "en_camino" || viajeEnCola || !estaConectado) return;
-  const candidato = enviosDisponibles.find(e => !ofertasOmitidas.has(e.id));
+  const candidato = obtenerDisponiblesPorVehiculo().find(e => !ofertasOmitidas.has(e.id));
   if (!candidato) {
     document.getElementById("oferta-encadenada").style.display = "none";
     return;
