@@ -62,8 +62,30 @@ document.querySelectorAll(".vehiculo-opt").forEach(btn => {
   btn.onclick = () => {
     vehiculoRegistro = btn.dataset.vehiculo;
     document.querySelectorAll(".vehiculo-opt").forEach(b => b.classList.toggle("activa", b === btn));
+    document.getElementById("bloque-moto-docs").style.display = vehiculoRegistro === "moto" ? "block" : "none";
   };
 });
+
+function comprimirFotoDoc(archivo, maxLado = 600, calidad = 0.65) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (w > maxLado || h > maxLado) {
+        if (w >= h) { h = Math.round(h * (maxLado / w)); w = maxLado; }
+        else { w = Math.round(w * (maxLado / h)); h = maxLado; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", calidad));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
 
 document.getElementById("form-login").onsubmit = async (e) => {
   e.preventDefault();
