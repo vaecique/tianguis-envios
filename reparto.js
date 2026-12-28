@@ -414,17 +414,29 @@ function actualizarUI() {
   }
 }
 
+function obtenerDisponiblesPorVehiculo() {
+  const maxKm = vehiculo === "bici" ? 4 : 40;
+  return enviosDisponibles.filter(e => (e.distanciaKm || 0) <= maxKm);
+}
+
+unction obtenerDisponiblesPorVehiculo() {
+  const maxKm = vehiculo === "bici" ? 4 : 40;
+  return enviosDisponibles.filter(e => (e.distanciaKm || 0) <= maxKm);
+}
+
 function dibujarDisponibles() {
-  document.getElementById("contador-disponibles").textContent = `Solicitudes disponibles (${enviosDisponibles.length})`;
+  const filtrados = obtenerDisponiblesPorVehiculo();
+  document.getElementById("contador-disponibles").textContent = `Solicitudes disponibles (${filtrados.length})`;
   const cont = document.getElementById("lista-disponibles");
   cont.innerHTML = "";
 
-  if (!enviosDisponibles.length) {
-    cont.innerHTML = `<div class="nota-chica" style="text-align:center; padding:16px 0;">Esperando solicitudes en Mérida...</div>`;
+  if (!filtrados.length) {
+    const limiteTxt = vehiculo === "bici" ? "≤ 4 km (bici)" : "≤ 40 km (moto)";
+    cont.innerHTML = `<div class="nota-chica" style="text-align:center; padding:16px 0;">Esperando solicitudes ${limiteTxt}...</div>`;
     return;
   }
 
-  enviosDisponibles.forEach(e => {
+  filtrados.forEach(e => {
     const card = document.createElement("div");
     card.className = "envio-card";
     const cobroTxt = e.quienPagaEnvio === "tienda" ? "🏪 Paga la tienda al recoger" : `💵 Cobrar $${e.costoEnvio} al cliente`;
@@ -438,14 +450,14 @@ function dibujarDisponibles() {
       <button type="button" class="btn-verde" style="margin-top:10px;">Aceptar viaje</button>
     `;
     card.querySelector("button").onclick = async () => {
-   await updateDoc(doc(db, "envios", e.id), {
-     estado: "asignado",
-     repartidorUid: usuarioActual.uid,
-     enCola: false,
-     asignadoEn: serverTimestamp()
-   });
-   await sincronizarPedidoChat(e.pedidoId, "asignado", "🛵 Repartidor asignado, va en camino a la tienda.");
- };
+      await updateDoc(doc(db, "envios", e.id), {
+        estado: "asignado",
+        repartidorUid: usuarioActual.uid,
+        enCola: false,
+        asignadoEn: serverTimestamp()
+      });
+      await sincronizarPedidoChat(e.pedidoId, "asignado", "🛵 Repartidor asignado, va en camino a la tienda.");
+    };
     cont.appendChild(card);
   });
 }
